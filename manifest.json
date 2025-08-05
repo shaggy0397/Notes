@@ -1,0 +1,22 @@
+{
+  "name": "Bloc de notas de SHAGGY",
+  "short_name": "SHAGGY Notes",
+  "start_url": "/?source=pwa",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#1E90FF",
+  "description": "Un bloc místico de notas impulsado por DEIMON ENTERPRISE",
+  "icons": [
+    {
+      "src": "https://images.zen.microsoft.com/ai/4df0ad29-0fe8-4f5b-a964-6a5cb7d9ec11",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://images.zen.microsoft.com/ai/2bb9d3b3-9012-49cb-a0a6-718c5ed7c3d3",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

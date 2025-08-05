@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#1e1e1e">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192x192.png">
+
+    <title>Bloc de notas de SHAGGY</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #00aaff;
+            --gold-color: #ffd700;
+            --red-color: #ff4757;
+            --green-color: #2ecc71;
+            --dark-bg: #121212;
+            --surface-bg: #1e1e1e;
+            --text-color: #f5f5f5;
+            --border-color: #444;
+        }
+        body {
+            background-color: var(--dark-bg);
+            font-family: 'Montserrat', sans-serif;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background-color: var(--surface-bg);
+            border-radius: 16px;
+            padding: 30px 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        #install-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+        }
+        header {
+            text-align: center;
+            width: 100%;
+        }
+        h1 {
+            color: var(--primary-color);
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin: 0;
+            text-shadow: 0 0 8px rgba(0, 170, 255, 0.5);
+        }
+        #shaggy-btn {
+            cursor: pointer;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+        #shaggy-btn.shaggy-recording {
+            color: var(--red-color);
+            text-shadow: 0 0 10px var(--red-color);
+            animation: pulse-red-text 1.5s infinite;
+        }
+        main {
+            width: 100%;
+            margin-top: 20px;
+        }
+        textarea#note-area {
+            width: 100%;
+            height: 300px;
+            background-color: rgba(0, 170, 255, 0.05);
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            padding: 20px;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--text-color);
+            font-family: 'Montserrat', sans-serif;
+            resize: vertical;
+            box-sizing: border-box;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        textarea#note-area:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 170, 255, 0.3);
+        }
+        /* --- ESTILOS PARA BOTONES CENTRADOS --- */
+        .action-buttons-container {
+            display: flex;
+            justify-content: center; /* Centrado */
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+        }
+        .action-button {
+            color: white;
+            border: none;
+            border-radius: 8px;
+            width: 130px;
+            height: 50px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+        .action-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.5);
+        }
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        #mic-btn {
+            background: var(--primary-color);
+        }
+        #mic-btn.recording {
+            background: var(--red-color);
+        }
+        #screenshot-btn {
+            background: var(--green-color);
+        }
+        footer {
+            width: 100%;
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #333;
+            font-size: 0.9rem;
+            color: #888;
+            line-height: 1.5;
+        }
+        #deimon-btn {
+            color: var(--gold-color);
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+        }
+        #deimon-btn:hover {
+            transform: scale(1.05);
+        }
+        #deimon-btn.audio-recording {
+            color: var(--red-color);
+            text-shadow: 0 0 10px var(--red-color);
+            animation: pulse-red-text 1.5s infinite;
+        }
+        footer span {
+             display: block;
+        }
+        @keyframes pulse-red-text {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: var(--surface-bg);
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+        .modal-content p {
+            margin: 0 0 20px 0;
+            font-size: 1.1rem;
+        }
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 0 10px;
+        }
+        #confirm-yes { background-color: var(--green-color); }
+        #confirm-no { background-color: var(--red-color); }
+        
+        @media (max-width: 600px) {
+            .container { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+            textarea#note-area { height: 45vh; }
+            .action-button { width: 100px; height: 45px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <button id="install-btn">Instalar App</button>
+        <header>
+            <h1>Bloc de notas de <span id="shaggy-btn" title="Grabar Video/Audio Oculto">SHAGGY</span></h1>
+        </header>
+        <main>
+            <textarea id="note-area" placeholder="Escribe o presiona el micrófono para dictar..."></textarea>
+            <div class="action-buttons-container">
+                <button id="screenshot-btn" class="action-button" title="Tomar captura de pantalla">
+                    <i class="fas fa-camera"></i>
+                    <span>Captura</span>
+                </button>
+                <button id="mic-btn" class="action-button" title="Empezar dictado">
+                    <i class="fas fa-microphone"></i>
+                    <span>Dictar</span>
+                </button>
+            </div>
+        </main>
+        <footer>
+            <span>Powered by</span>
+            <strong id="deimon-btn" title="Grabar/Detener audio">DEIMON ENTERPRISE</strong>
+            <span><i>Technology</i></span>
+        </footer>
+    </div>
+
+    <div id="save-modal" class="modal-overlay">
+        <div class="modal-content">
+            <p>¿Quieres guardar la nota de video?</p>
+            <div class="modal-buttons">
+                <button id="confirm-yes">Sí</button>
+                <button id="confirm-no">No</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Registro PWA y lógica de instalación
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('/sw.js').then(reg => console.log('SW Registrado'), err => console.log('SW Falló', err));
+          });
+        }
+        const installBtn = document.getElementById('install-btn');
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          installBtn.style.display = 'block';
+          installBtn.addEventListener('click', () => {
+            installBtn.style.display = 'none';
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+          });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const noteTextarea = document.getElementById('note-area');
+            const micBtn = document.getElementById('mic-btn');
+            const screenshotBtn = document.getElementById('screenshot-btn');
+            const shaggyBtn = document.getElementById('shaggy-btn');
+            const deimonBtn = document.getElementById('deimon-btn');
+            const saveModal = document.getElementById('save-modal');
+            const confirmYesBtn = document.getElementById('confirm-yes');
+            const confirmNoBtn = document.getElementById('confirm-no');
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRecognition) {
+                alert("Navegador no compatible con reconocimiento de voz.");
+                micBtn.style.display = 'none';
+            }
+
+            // Lógica para captura de pantalla
+            screenshotBtn.addEventListener('click', () => {
+                html2canvas(document.querySelector(".container")).then(canvas => {
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL("image/png");
+                    a.download = `captura_shaggy_${new Date().toISOString().slice(0,10)}.png`;
+                    a.click();
+                });
+            });
+
+            // Lógica de transcripción
+            const numberMap = {
+                'cero': '0', 'un': '1', 'una': '1', 'dos': '2', 'tres': '3', 'cuatro': '4',
+                'cinco': '5', 'seis': '6', 'siete': '7', 'ocho': '8', 'nueve': '9',
+                'diez': '10', 'once': '11', 'doce': '12', 'trece': '13', 'catorce': '14',
+                'quince': '15', 'dieciséis': '16', 'veinte': '20', 'treinta': '30',
+                'cuarenta': '40', 'cincuenta': '50', 'sesenta': '60', 'setenta': '70',
+                'ochenta': '80', 'noventa': '90', 'cien': '100', 'mil': '1000'
+            };
+            function replaceSpokenNumbers(text) {
+                return text.split(' ').map(word => {
+                    const cleanWord = word.toLowerCase().replace(/[.,]/g, '');
+                    return numberMap[cleanWord] || word;
+                }).join(' ');
+            }
+            
+            let recognition;
+            micBtn.addEventListener('click', () => {
+                micBtn.classList.add('recording');
+                micBtn.disabled = true;
+
+                recognition = new SpeechRecognition();
+                recognition.lang = 'es-ES';
+                recognition.continuous = false;
+                recognition.interimResults = false;
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript.trim();
+                    if (transcript) {
+                        const processedText = replaceSpokenNumbers(transcript);
+                        if (noteTextarea.value.trim()) {
+                            noteTextarea.value += '\n';
+                        }
+                        noteTextarea.value += `- ${processedText}`;
+                    }
+                };
+
+                recognition.onend = () => {
+                    micBtn.classList.remove('recording');
+                    micBtn.disabled = false;
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Error de reconocimiento:', event.error);
+                    micBtn.classList.remove('recording');
+                    micBtn.disabled = false;
+                };
+
+                recognition.start();
+            });
+
+            // Lógica para grabación de audio
+            let isAudioRecording = false;
+            let audioRecorder;
+            let audioStream;
+            let audioChunks = [];
+            deimonBtn.addEventListener('click', () => {
+                if (isAudioRecording) stopAudioRecording();
+                else startAudioRecording();
+            });
+            async function startAudioRecording() {
+                try {
+                    audioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    isAudioRecording = true;
+                    deimonBtn.classList.add('audio-recording');
+                    audioChunks = [];
+                    audioRecorder = new MediaRecorder(audioStream);
+                    audioRecorder.start();
+                    audioRecorder.ondataavailable = event => audioChunks.push(event.data);
+                    audioRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        const url = URL.createObjectURL(audioBlob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `grabacion_deimon_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.wav`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                    };
+                } catch (err) { alert("No se pudo acceder al micrófono para grabar."); }
+            }
+            function stopAudioRecording() {
+                if (audioRecorder && audioRecorder.state === 'recording') audioRecorder.stop();
+                if (audioStream) audioStream.getTracks().forEach(track => track.stop());
+                isAudioRecording = false;
+                deimonBtn.classList.remove('audio-recording');
+            }
+
+            // Lógica para grabación de video
+            let isShaggyRecording = false;
+            let shaggyRecorder;
+            let shaggyStream;
+            let shaggyVideoChunks = [];
+            shaggyBtn.addEventListener('click', () => {
+                if (isShaggyRecording) stopShaggyRecording();
+                else startShaggyRecording();
+            });
+            async function startShaggyRecording() {
+                try {
+                    shaggyStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                    isShaggyRecording = true;
+                    shaggyBtn.classList.add('shaggy-recording');
+                    shaggyVideoChunks = [];
+                    shaggyRecorder = new MediaRecorder(shaggyStream, { mimeType: 'video/webm' });
+                    shaggyRecorder.start();
+                    shaggyRecorder.ondataavailable = event => {
+                        if (event.data.size > 0) shaggyVideoChunks.push(event.data);
+                    };
+                    shaggyRecorder.onstop = () => {
+                        if (shaggyVideoChunks.length > 0) {
+                            saveModal.style.display = 'flex';
+                        }
+                    };
+                } catch (err) { alert("No se pudo acceder a la cámara/micrófono."); }
+            }
+            function stopShaggyRecording() {
+                if (shaggyRecorder && shaggyRecorder.state === 'recording') shaggyRecorder.stop();
+                isShaggyRecording = false;
+                shaggyBtn.classList.remove('shaggy-recording');
+            }
+            confirmYesBtn.addEventListener('click', () => {
+                const videoBlob = new Blob(shaggyVideoChunks, { type: 'video/webm' });
+                const url = URL.createObjectURL(videoBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `video_shaggy_${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.webm`;
+                a.click();
+                URL.revokeObjectURL(url);
+                saveModal.style.display = 'none';
+                if (shaggyStream) shaggyStream.getTracks().forEach(track => track.stop());
+            });
+            confirmNoBtn.addEventListener('click', () => {
+                saveModal.style.display = 'none';
+                shaggyVideoChunks = [];
+                if (shaggyStream) shaggyStream.getTracks().forEach(track => track.stop());
+            });
+        });
+    </script>
+</body>
+</html>
